@@ -111,8 +111,24 @@ S[4][1]=()=>{let n=0;$("#go").onclick=()=>{const t=$("#t");t.textContent=pick(C.
 const P=["","","","","",""]; // add your 6 photo URLs/data URIs here (and SW above if using swing photo)
 S[5]=[()=>`<h2>Our moments</h2><div class="booth"><b>PHOTO BOOTH</b><div class="lens"></div><div class="slot"></div></div><p>${btn("📸 Print our photos","go")}</p><div class="strips" id="st">${[0,3].map(k=>`<div class="ps">${P.slice(k,k+3).map(u=>`<img src="${u}" alt="Our memory">`).join("")}<span class="hand">us ♥ 25.12</span></div>`).join("")}</div>`,
 ()=>$("#go").onclick=e=>{const g=e.target;g.disabled=true;let n=3;g.textContent=n;timer=setInterval(()=>{g.textContent=--n||"Smile!";if(!n){clearInterval(timer);const f=document.createElement("div");f.className="flash";document.body.append(f);setTimeout(()=>f.remove(),700);$("#st").classList.add("print");$("#st").scrollIntoView({behavior:"smooth"})}},800)}];
-S[6][0]=()=>`<h2>Our places</h2><svg class="map" viewBox="0 0 300 130" width="100%"><path d="M25 100C80 0 120 160 170 70S240 30 275 40" fill="none" stroke="#d9485f" stroke-width="4"/><g font-size="28"><text x="10" y="105">📍</text><text x="155" y="75">📍</text><text x="260" y="42">❤️</text></g></svg>`+C.places.map(p=>card("📍 "+p)).join("");
-S[7]=[()=>`<h2>A date to keep</h2>${card(`<div class="big">📅</div><h1>25 Dec</h1><div class="hand">25 December</div>The day my favourite person arrived.`)}`,()=>{}];
+C.places = [
+  "ISKCON Temple Jaipur — where we first met",
+  "Our favourite food spot",
+  "Movie date — somewhere we’ll go next"
+];
+
+S[6] = [
+  () => {
+    const placeImgs = ["unnamed.webp", "", "images.jfif"];
+    return `<h2>Our places</h2><svg class="map" viewBox="0 0 300 130" width="100%"><path d="M25 100C80 0 120 160 170 70S240 30 275 40" fill="none" stroke="#d9485f" stroke-width="4"/><g font-size="28"><text x="10" y="105">📍</text><text x="155" y="75">📍</text><text x="260" y="42">❤️</text></g></svg>` +
+      C.places.map((p, i) => card(
+        `📍 ${p}` + (placeImgs[i]
+          ? `<img src="${placeImgs[i]}" alt="${p}" style="display:block;width:100%;border-radius:12px;margin-top:10px">`
+          : "")
+      )).join("");
+  },
+  () => {}
+];S[7]=[()=>`<h2>A date to keep</h2>${card(`<div class="big">📅</div><h1>25 Dec</h1><div class="hand">25 December</div>The day my favourite person arrived.`)}`,()=>{}];
 S[8] = [
   () => `<h2>Our song</h2><div class="deck"><div id="disc">❤️</div></div><p class="hand">Baby — Justin Bieber</p><p>${btn("Play here", "go")}${btn("Stop", "st")}</p><div id="ytbox" style="margin-top:10px"></div>`,
   () => {
