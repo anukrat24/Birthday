@@ -57,6 +57,25 @@ button{box-shadow:0 5px 0 #9e2c40}button:active{translate:0 4px;box-shadow:0 1px
 figure{margin:0 auto;background:#fff;padding:10px 10px 6px;rotate:-2deg;box-shadow:0 8px 20px #0004;text-align:center}figure img{display:block;width:100%}
 .strips{display:flex;gap:14px;justify-content:center;clip-path:inset(0 0 100% 0);transition:clip-path 3.5s linear}.strips.print{clip-path:inset(-20px)}.ps{flex:1;background:#fffdf8;color:#173f43;padding:8px;rotate:-3deg;box-shadow:0 8px 18px #0004}.ps+.ps{rotate:3deg}.ps img{display:block;width:100%;margin-bottom:8px}
 nav{z-index:5}
+
+/* Scrapbook "Our places" poster & staggered photo reveal */
+.scrapbook{position:relative;background:#fbf3e6;color:#5a3b2e;border-radius:22px;padding:22px 16px 26px;box-shadow:0 14px 32px #0003;overflow:hidden;border:2px solid #ecd9be}
+.scrapbook h2{font-family:Fraunces,serif;color:#a4674a;font-size:32px;margin:0 0 18px;animation:popIn .6s ease-out both}
+.polaroid{position:relative;background:#fffdf9;padding:10px 10px 14px;border-radius:4px;box-shadow:0 10px 22px #0002;margin:0 auto 26px;opacity:0;transform:translateY(28px) scale(.94) rotate(var(--r,0deg));animation:polaroidIn .75s cubic-bezier(.22,1,.36,1) forwards}
+.polaroid:nth-of-type(1){--r:-1.8deg;animation-delay:.18s}
+.polaroid:nth-of-type(2){--r:2deg;animation-delay:.72s}
+.polaroid:nth-of-type(3){--r:-1.4deg;animation-delay:1.26s}
+.polaroid:before{content:"";position:absolute;top:-11px;width:72px;height:22px;background:#e6cbb0cc;box-shadow:0 2px 5px #0001}
+.polaroid:nth-of-type(odd):before{left:14px;rotate:-14deg}
+.polaroid:nth-of-type(even):before{right:14px;rotate:15deg}
+.polaroid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:2px;background:#f2e5d5}
+.polaroid figcaption{font-family:Kalam,cursive;font-size:16px;color:#4a2b33;margin-top:10px}
+.trail{display:block;width:54px;height:36px;margin:-18px auto 8px;opacity:0;animation:fadeTrail .5s ease forwards}
+.trail-1{animation-delay:.52s}.trail-2{animation-delay:1.06s}
+.trail path{stroke:#b88665;stroke-width:2.5;stroke-dasharray:5 5;fill:none}
+@keyframes polaroidIn{to{opacity:1;transform:translateY(0) scale(1) rotate(var(--r,0deg))}}
+@keyframes popIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes fadeTrail{to{opacity:.85}}
 </style></head><body>
 <main id="app"></main>
 <nav><button id="back" aria-label="Previous">‹</button><span id="no"></span><button id="next" aria-label="Next">›</button></nav>
@@ -68,7 +87,11 @@ reasons:["The way you laugh","How you care about people","Your silly jokes","You
 story:["Once, two people started talking, and somehow never ran out of things to say.","Then came the little fights, the big laughs and many memories. There are many more to come."],
 wishes:["May your year be full of good news.","May you get the thing you keep looking at.","May you stay this happy."],
 photos:["","",""], // image links or data URIs
-places:["The place we first met","Our favourite food spot","Somewhere we’ll go next"],
+places:[
+  "ISKCON Temple Jaipur — where we first met",
+  "Our favourite food spot",
+  "Movie date — somewhere we’ll go next"
+],
 song:""}; // audio link or data URI; blank plays synth fallback
 const $=s=>document.querySelector(s),btn=(t,id)=>`<button id="${id}">${t}</button>`,card=t=>`<div class="card">${t}</div>`;
 let page=0,timer,ac,audio,mic,notes=[];
@@ -108,43 +131,27 @@ S[2][1]=()=>{$("#toys").innerHTML=["🧸","🎁","🐰","💝","🦄"].map(t=>`<
 S[3][1]=()=>{let n=0;$("#go").onclick=()=>{const t=$("#t"),c=t.parentElement;t.textContent=pick(C.story,n++);c.classList.remove("flip","card");void c.offsetWidth;c.classList.add("card","flip")}};
 S[4][0]=()=>`<h2>Wishes for your new year</h2><div class="jar">${Array.from({length:14},(_,i)=>`<i style="left:${12+i*47%125}px;top:${30+i*71%140}px;animation-delay:-${i/4}s"></i>`).join("")}</div><p class="hand" id="t">Tap to pull out a wish.</p>${btn("Pull a wish","go")}`;
 S[4][1]=()=>{let n=0;$("#go").onclick=()=>{const t=$("#t");t.textContent=pick(C.wishes,n++);t.animate([{translate:"0 -160px",scale:.2,opacity:0},{translate:"0",scale:1,opacity:1}],900)}};
-const P=["","","","","",""]; // add your 6 photo URLs/data URIs here (and SW above if using swing photo)
+const P=["","","","","",""];
 S[5]=[()=>`<h2>Our moments</h2><div class="booth"><b>PHOTO BOOTH</b><div class="lens"></div><div class="slot"></div></div><p>${btn("📸 Print our photos","go")}</p><div class="strips" id="st">${[0,3].map(k=>`<div class="ps">${P.slice(k,k+3).map(u=>`<img src="${u}" alt="Our memory">`).join("")}<span class="hand">us ♥ 25.12</span></div>`).join("")}</div>`,
 ()=>$("#go").onclick=e=>{const g=e.target;g.disabled=true;let n=3;g.textContent=n;timer=setInterval(()=>{g.textContent=--n||"Smile!";if(!n){clearInterval(timer);const f=document.createElement("div");f.className="flash";document.body.append(f);setTimeout(()=>f.remove(),700);$("#st").classList.add("print");$("#st").scrollIntoView({behavior:"smooth"})}},800)}];
-C.places = [
-  "ISKCON Temple Jaipur — where we first met",
-  "Our favourite food spot",
-  "Movie date — somewhere we’ll go next"
+
+const placeImgs=["unnamed.webp","food-spot.jpg","images.jfif"];
+const trailSvg=cls=>`<svg class="trail ${cls}" viewBox="0 0 60 40"><path d="M8 6 Q48 16 28 34"/><path d="M23 31 L29 35 L35 29" fill="none" stroke="#b88665" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+S[6]=[
+  ()=>`<div class="scrapbook"><h2>Our places</h2>${C.places.map((p,i)=>`<figure class="polaroid"><img src="${placeImgs[i]||""}" alt="${p}" onerror="this.style.opacity='.25'"><figcaption>📍 ${p}</figcaption></figure>${i<C.places.length-1?trailSvg("trail-"+(i+1)):""}`).join("")}</div>`,
+  ()=>{}
 ];
 
-S[6] = [
-  () => {
-    const placeImgs = ["unnamed.webp", "", "images.jfif"];
-    return `<h2>Our places</h2><svg class="map" viewBox="0 0 300 130" width="100%"><path d="M25 100C80 0 120 160 170 70S240 30 275 40" fill="none" stroke="#d9485f" stroke-width="4"/><g font-size="28"><text x="10" y="105">📍</text><text x="155" y="75">📍</text><text x="260" y="42">❤️</text></g></svg>` +
-      C.places.map((p, i) => card(
-        `📍 ${p}` + (placeImgs[i]
-          ? `<img src="${placeImgs[i]}" alt="${p}" style="display:block;width:100%;border-radius:12px;margin-top:10px">`
-          : "")
-      )).join("");
-  },
-  () => {}
-];S[7]=[()=>`<h2>A date to keep</h2>${card(`<div class="big">📅</div><h1>25 Dec</h1><div class="hand">25 December</div>The day my favourite person arrived.`)}`,()=>{}];
-S[8] = [
-  () => `<h2>Our song</h2><div class="deck"><div id="disc">❤️</div></div><p class="hand">Baby — Justin Bieber</p><p>${btn("Play here", "go")}${btn("Stop", "st")}</p><div id="ytbox" style="margin-top:10px"></div>`,
-  () => {
-    const disc = $("#disc"), box = $("#ytbox");
-    $("#go").onclick = () => {
-      stop();
-      disc.classList.add("spin");
-      box.innerHTML = `<iframe width="100%" height="200" style="border:0;border-radius:14px" src="https://www.youtube-nocookie.com/embed/kffacxfA7G4?autoplay=1&rel=0" title="Baby - Justin Bieber" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-    };
-    $("#st").onclick = () => {
-      stop();
-      disc.classList.remove("spin");
-      box.innerHTML = "";
-    };
+S[7]=[()=>`<h2>A date to keep</h2>${card(`<div class="big">📅</div><h1>25 Dec</h1><div class="hand">25 December</div>The day my favourite person arrived.`)}`,()=>{}];
+S[8]=[
+  ()=>`<h2>Our song</h2><div class="deck"><div id="disc">❤️</div></div><p class="hand">Baby — Justin Bieber</p><p>${btn("Play here","go")}${btn("Stop","st")}</p><div id="ytbox" style="margin-top:10px"></div>`,
+  ()=>{
+    const disc=$("#disc"),box=$("#ytbox");
+    $("#go").onclick=()=>{stop();disc.classList.add("spin");box.innerHTML=`<iframe width="100%" height="200" style="border:0;border-radius:14px" src="https://www.youtube-nocookie.com/embed/kffacxfA7G4?autoplay=1&rel=0" title="Baby - Justin Bieber" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`};
+    $("#st").onclick=()=>{stop();disc.classList.remove("spin");box.innerHTML=""}
   }
-];const tints=["#f7a8b8","#e9a3d0","#b3a7ee","#8fd0da","#ffc98a","#f59a9a","#a8dba8","#b3a7ee","#8fd0da","#8d86c9","#f7a8b8"];
+];
+const tints=["#f7a8b8","#e9a3d0","#b3a7ee","#8fd0da","#ffc98a","#f59a9a","#fbf3e6","#b3a7ee","#8fd0da","#8d86c9","#f7a8b8"];
 const base=show;show=n=>{base(n);document.body.style.setProperty("--tint",tints[n]);const a=$("#app");a.style.animation="none";void a.offsetWidth;a.style.animation="";if(!n||n==10)party()};
 for(let i=0;i<7;i++){const b=document.createElement("span");b.className="bal";b.textContent=i%2?"🎈":"💗";b.style.left=i*15+"%";b.style.animationDelay=-i*1.7+"s";document.body.append(b)}
 C.letter="Happy Birthday to my favourite person! ❤️ I wish I could put into words how much you mean to me, but I don't think words will ever be enough. You bring so much happiness into my life, and I'm genuinely grateful to have you. I hope this year brings you everything you've been wishing for, all the success you deserve and countless reasons to smile. I want to see you achieve everything you dream of and be there to celebrate every little and big moment with you. You deserve all the love and happiness in the world. I love you so much, meri jaan. ❤️";
