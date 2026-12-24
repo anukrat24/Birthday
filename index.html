@@ -135,7 +135,7 @@ const P=["","","","","",""];
 S[5]=[()=>`<h2>Our moments</h2><div class="booth"><b>PHOTO BOOTH</b><div class="lens"></div><div class="slot"></div></div><p>${btn("📸 Print our photos","go")}</p><div class="strips" id="st">${[0,3].map(k=>`<div class="ps">${P.slice(k,k+3).map(u=>`<img src="${u}" alt="Our memory">`).join("")}<span class="hand">us ♥ 25.12</span></div>`).join("")}</div>`,
 ()=>$("#go").onclick=e=>{const g=e.target;g.disabled=true;let n=3;g.textContent=n;timer=setInterval(()=>{g.textContent=--n||"Smile!";if(!n){clearInterval(timer);const f=document.createElement("div");f.className="flash";document.body.append(f);setTimeout(()=>f.remove(),700);$("#st").classList.add("print");$("#st").scrollIntoView({behavior:"smooth"})}},800)}];
 
-const placeImgs=["unnamed.webp","food-spot.jpg","images.jfif"];
+const placeImgs=["unnamed.webp","c50a0a7f1ca1075356abb4ec6797b991.jpg","images.jfif"];
 const trailSvg=cls=>`<svg class="trail ${cls}" viewBox="0 0 60 40"><path d="M8 6 Q48 16 28 34"/><path d="M23 31 L29 35 L35 29" fill="none" stroke="#b88665" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 S[6]=[
   ()=>`<div class="scrapbook"><h2>Our places</h2>${C.places.map((p,i)=>`<figure class="polaroid"><img src="${placeImgs[i]||""}" alt="${p}" onerror="this.style.opacity='.25'"><figcaption>📍 ${p}</figcaption></figure>${i<C.places.length-1?trailSvg("trail-"+(i+1)):""}`).join("")}</div>`,
